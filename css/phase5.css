@@ -1,0 +1,115 @@
+/* =====================================================================
+   PHASE 5 · LOCK SCREEN (iPhone style)
+   live photo backdrop + stars · clock + notifications · fingerprint scan
+   · heart keypad · unlock burst.   The old #pw / #open stay (hidden) so the
+   original password logic keeps working.
+   ===================================================================== */
+#lock.lk2{display:block;padding:0;gap:0;overflow:hidden;background:#06020a;color:#fff;text-align:center;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#lock.lk2>.heart,#lock.lk2>.script,#lock.lk2>.hint,#lock.lk2>#pw,#lock.lk2>.err,#lock.lk2>#open{display:none}
+
+/* ---------- background: drifting blurred photos + stars ---------- */
+.lk-bg{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 50% 40%,#2a0710,#07030a 70%)}
+.lk-ph{position:absolute;left:-12%;top:-12%;width:124%;height:124%;opacity:0;filter:blur(9px);animation:lkph 28s linear infinite}
+.lite .lk-ph{filter:none}
+@keyframes lkph{0%{opacity:0;transform:scale(1.04) translate(0,0)}10%{opacity:.85}
+  28%{opacity:.85}42%{opacity:0;transform:scale(1.3) translate(-5%,-4%)}100%{opacity:0;transform:scale(1.3) translate(-5%,-4%)}}
+.lk-bg:after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(rgba(6,2,10,.45),rgba(6,2,10,.12) 35%,rgba(6,2,10,.62))}
+#lk-sky{position:absolute;inset:0;width:100%;height:100%}
+
+/* ---------- layout ---------- */
+.lk-ui{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;
+  padding:calc(env(safe-area-inset-top,0px) + 1.2rem) 1.2rem calc(env(safe-area-inset-bottom,0px) + 1.3rem);
+  transition:transform 1s cubic-bezier(.4,0,.2,1),opacity .9s}
+.lk-lockic{width:17px;height:17px;opacity:.9}
+.lk-lockic .sh{transform-origin:70% 100%;transition:transform .6s .2s}
+#lock.lk-open .lk-lockic .sh{transform:rotate(-28deg) translate(1px,-2px)}
+.lk-name{font-family:var(--script);font-size:2rem;line-height:1.2;color:#ffc9d3;margin-top:.35rem;text-shadow:0 0 22px rgba(230,57,80,.55);
+  clip-path:inset(0 100% 0 0);animation:lkwipe 2.4s .4s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes lkwipe{to{clip-path:inset(0 0 0 0)}}
+.lk-time{font-family:var(--sans);font-weight:200;font-size:5rem;line-height:1;letter-spacing:-.03em;margin-top:.9rem;
+  text-shadow:0 2px 30px rgba(0,0,0,.4);transition:font-size .6s cubic-bezier(.4,0,.2,1)}
+.lk-time small{font-size:.28em;font-weight:400;letter-spacing:.04em;margin-left:.25em;opacity:.8}
+.lk-date{font-size:.95rem;opacity:.85;margin-top:.15rem;letter-spacing:.02em}
+.lk-greet{font-family:var(--hand);font-weight:600;font-size:1.45rem;color:#ffd9e0;margin-top:.55rem}
+.lk-days{margin-top:.5rem;padding:.28rem .85rem;border-radius:999px;font-size:.78rem;letter-spacing:.03em;color:#ffd978;
+  background:rgba(20,6,12,.45);border:1px solid rgba(245,197,66,.3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.lk-days b{font-family:var(--serif);font-size:1.02em;color:#fff}
+
+/* ---------- notifications ---------- */
+.lk-notes{width:min(100%,23rem);display:flex;flex-direction:column;gap:.5rem;margin-top:1.1rem;max-height:20rem;
+  transition:max-height .6s ease,opacity .5s,margin .6s}
+.lk-note{display:grid;grid-template-columns:36px 1fr auto;gap:.1rem .65rem;align-items:center;text-align:left;
+  padding:.62rem .75rem;border-radius:18px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.14);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 8px 26px rgba(0,0,0,.35);
+  opacity:0;transform:translateY(22px) scale(.96);transition:opacity .6s,transform .7s cubic-bezier(.2,.9,.3,1.2)}
+.lk-note.on{opacity:1;transform:none}
+.lk-note .ic{grid-row:1/3;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;
+  background:linear-gradient(135deg,#ff5c7a,#b0102e)}
+.lk-note b{font-size:.78rem;font-weight:600;color:#fff}
+.lk-note time{font-size:.66rem;opacity:.6;align-self:start}
+.lk-note p{grid-column:2/4;font-size:.8rem;line-height:1.35;color:#f2e4e8;margin:0}
+
+/* ---------- bottom area: scan button, then keypad ---------- */
+.lk-bottom{margin-top:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:.7rem}
+.lk-scan{position:relative;width:80px;height:80px;border-radius:50%;padding:0;border:1px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 0 34px rgba(230,57,80,.35);
+  touch-action:none;-webkit-touch-callout:none;display:flex;align-items:center;justify-content:center;color:#ffc9d3;cursor:pointer;
+  animation:lkbreath 2.6s ease-in-out infinite}
+@keyframes lkbreath{50%{box-shadow:0 0 52px rgba(230,57,80,.7);transform:scale(1.04)}}
+.lk-scan svg{width:100%;height:100%;overflow:visible}
+.lk-scan .ring{fill:none;stroke:#ff5c7a;stroke-width:3;stroke-linecap:round;stroke-dasharray:234;stroke-dashoffset:234;transform:rotate(-90deg);transform-origin:50% 50%;
+  filter:drop-shadow(0 0 5px #ff5c7a)}
+.lk-scan .fp{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.lk-scan .beam{opacity:0;stroke:#ffd9e0;stroke-width:2;filter:drop-shadow(0 0 5px #ff9aa9)}
+.lk-scan.run{animation:none;transform:scale(1.07)}
+.lk-scan.run .ring{animation:lkring 1.4s linear forwards}
+.lk-scan.run .beam{opacity:1;animation:lkbeam 1.1s ease-in-out infinite alternate}
+@keyframes lkring{to{stroke-dashoffset:0}}
+@keyframes lkbeam{from{transform:translateY(-16px)}to{transform:translateY(16px)}}
+.lk-scan.ok{animation:none;color:#ffd978;box-shadow:0 0 60px rgba(255,120,150,.9)}
+.lk-scan.ok .ring{stroke-dashoffset:0;stroke:#ffd978}
+.lk-cap{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#ffd9e0;opacity:.85;min-height:1.1rem}
+
+.lk-pad{display:none;flex-direction:column;align-items:center;gap:.9rem;width:100%}
+#lock[data-step="pad"] .lk-scanwrap{display:none}
+#lock[data-step="pad"] .lk-pad{display:flex;animation:lkpad .7s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes lkpad{from{opacity:0;transform:translateY(26px)}}
+#lock[data-step="pad"] .lk-notes{max-height:0;opacity:0;margin-top:0;overflow:hidden;pointer-events:none}
+#lock[data-step="pad"] .lk-time{font-size:3.4rem}
+#lock[data-step="pad"] .lk-greet,#lock[data-step="pad"] .lk-days{display:none}
+.lk-q{font-size:.86rem;line-height:1.45;color:#ffd9e0;max-width:19rem}
+.lk-dots{display:flex;gap:.7rem;font-size:1.5rem;line-height:1;color:rgba(255,255,255,.45);min-height:1.5rem}
+.lk-dots span{transition:color .2s,transform .25s,text-shadow .2s}
+.lk-dots span.f{color:#ff4d6a;transform:scale(1.2);text-shadow:0 0 14px rgba(255,77,106,.9)}
+.lk-dots.bad{animation:lkshake .45s}
+.lk-dots.bad span{color:#9a96ad;text-shadow:none}
+@keyframes lkshake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.lk-msg{font-size:.84rem;color:#ff8da1;min-height:1.2rem;transition:opacity .3s}
+.lk-keys{display:grid;grid-template-columns:repeat(3,66px);gap:.85rem 1.15rem;justify-content:center}
+.lk-key{width:66px;height:66px;border-radius:50%;padding:0;font-family:var(--sans);font-weight:300;font-size:1.75rem;line-height:1;color:#fff;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);box-shadow:none;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:background .12s,transform .12s;touch-action:manipulation}
+.lk-key:active,.lk-key.tap{background:rgba(255,255,255,.3);transform:scale(.92)}
+.lk-key.ghost{visibility:hidden}
+.lk-key.del{font-size:1.25rem;background:transparent;border-color:transparent}
+
+/* ---------- unlock burst ---------- */
+.lk-burst{position:absolute;left:50%;top:48%;width:20px;height:20px;margin:-10px;border-radius:50%;z-index:3;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,#fff6e0 0%,rgba(255,150,170,.9) 28%,rgba(230,57,80,.0) 70%)}
+.lk-big{position:absolute;left:50%;top:48%;width:112px;height:112px;margin:-56px;z-index:4;pointer-events:none;opacity:0;transform:scale(.3)}
+.lk-big svg{width:100%;height:100%;fill:#E63950;filter:drop-shadow(0 0 30px rgba(230,57,80,.95))}
+#lock.lk-open .lk-ui{transform:scale(1.12);opacity:0}
+#lock.lk-open .lk-big{animation:lkbig 1.1s cubic-bezier(.2,.9,.3,1.2) forwards}
+#lock.lk-open .lk-burst{animation:lkburst 1.1s .15s ease-out forwards}
+@keyframes lkbig{0%{opacity:0;transform:scale(.3)}35%{opacity:1;transform:scale(1.1)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes lkburst{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(70)}}
+
+@media (max-height:700px){
+  .lk-time{font-size:4.1rem;margin-top:.5rem}.lk-greet{margin-top:.3rem;font-size:1.3rem}.lk-notes{margin-top:.7rem}
+  .lk-key{width:58px;height:58px;font-size:1.55rem}.lk-keys{grid-template-columns:repeat(3,58px);gap:.6rem 1rem}
+  #lock[data-step="pad"] .lk-time{font-size:2.8rem}
+}
+@media (max-height:600px){.lk-days{display:none}.lk-note:nth-child(3){display:none}}
+@media (prefers-reduced-motion:reduce){.lk-ph{animation:none;opacity:.6}.lk-name{animation:none;clip-path:none}.lk-scan{animation:none}}

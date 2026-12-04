@@ -1,0 +1,109 @@
+/* =====================================================================
+   PHASE 1 · scrollytelling layer (v18)
+   1) sticky chapters   2) scroll-linked word reveal   3) heart timeline
+   4) act title cards   5) cinema letterbox bars
+   Loaded LAST so it can refine the older styles. Content is untouched.
+   Everything here is skipped for prefers-reduced-motion (JS exits early).
+   ===================================================================== */
+
+/* position:sticky needs the page to NOT be a scroll container.
+   `hidden` on html+body made body one; `clip` hides overflow without that. */
+html,body{overflow-x:clip}
+body.locked{overflow:hidden}
+
+/* ---------- 1) PHOTOS: big, almost full-width, natural scroll (no pinned empty space) ---------- */
+.jy.p1 .jc{display:flex;flex-direction:column;align-items:center;gap:0;width:100%;margin:.2rem 0 1rem}
+html body .jy.p1 .jc .jp{
+  --wind:0;--wk:1;--pk:10;--pkx:12;--fx:-60px;
+  width:var(--w);margin:0 0 0 max(2vw,.4rem);align-self:flex-start;
+  transform:translate(calc((var(--p,0) - .5) * var(--pkx) * 1px),calc((var(--p,0) - .5) * var(--pk) * 1px))
+    rotate(calc(var(--r) + var(--wind,0) * var(--wk) * 1.4deg))
+    var(--tilt3d,);
+  filter:none;opacity:0;transition:none;animation:none}
+html body .jy.p1 .jc .jp:nth-child(even){align-self:flex-end;margin:0 max(2vw,.4rem) 0 0}
+html body .jy.p1 .jc .jp+.jp{margin-top:-1.1rem}
+/* each photo arrives on its own when it scrolls into view, then floats gently */
+html body .jy.p1 .jc .jp.vis{opacity:1;
+  animation:p4in .8s cubic-bezier(.2,.9,.3,1.15) both,p4float 5.5s ease-in-out .8s infinite alternate}
+@keyframes p4in{from{opacity:0;translate:var(--fx) 36px}to{opacity:1;translate:0 0}}
+@keyframes p4float{from{translate:0 0}to{translate:0 -6px}}
+.jy.p1 .jc .jp:nth-child(odd) .jtape{left:20%;margin-left:0;transform:rotate(-9deg)}
+.jy.p1 .jc .jp:nth-child(even) .jtape{left:auto;right:16%;margin-left:0;transform:rotate(7deg)}
+/* "instant camera develop" per photo (replaces the old 3.5 s one) */
+html body .jy.p1 .jc .jp .jph img{filter:blur(9px) sepia(.85) brightness(1.3);transition:filter 1s .15s}
+html body .jy.p1 .jc .jp.vis .jph img{filter:none}   /* original colours, exactly like the full-screen viewer */
+
+@media (min-width:900px){
+  .jy.p1 .jc{flex-direction:row;justify-content:center;align-items:flex-start;gap:3vw;max-width:70rem}
+  html body .jy.p1 .jc .jp,html body .jy.p1 .jc .jp:nth-child(even){align-self:auto;margin:0}
+  html body .jy.p1 .jc .jp+.jp{margin:3.2rem 0 0}
+}
+
+/* The chapter sections had opaque gradient backgrounds that hid anything behind them.
+   Same colours, but see-through, so the blurred photo backdrop can glow through. */
+#friends{background:linear-gradient(180deg,rgba(11,5,8,.55),rgba(26,13,12,.4) 50%,rgba(11,5,8,0))}
+#love{background:linear-gradient(180deg,rgba(0,0,0,.75),rgba(42,7,16,.42) 25%,rgba(58,10,24,.34) 60%,rgba(11,5,8,0))}
+
+/* blurred photo backdrop (one soft layer per chapter, cross-fades as she scrolls) */
+#p4bg{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.4s}
+#p4bg.on{opacity:1}
+#p4bg:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,3,5,.28),rgba(8,3,5,.6))}
+.p4l{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.4s;transform:scale(1.12);filter:blur(12px)}
+.lite .p4l{filter:none}
+.p4l.on{opacity:.9}
+
+/* ---------- 2) SCROLL-LINKED WORD REVEAL ----------
+   JS only writes --rp (0..1 reading progress) and --n (word count).
+   Each word's brightness is pure CSS maths from its own index (--w). */
+html .jy.p1 .jst p span,
+html body[data-act] .jy.p1 .jst p span{
+  opacity:clamp(.17,calc((var(--rp,0) * (var(--n,40) + 3) - var(--w)) / 3),1);
+  transform:none;filter:none;transition:none}
+
+/* ---------- 3) HEART TIMELINE (left edge) ---------- */
+#hlw{position:fixed;left:3px;top:58px;bottom:72px;width:18px;z-index:6;pointer-events:none;opacity:0;transition:opacity .9s}
+#hlw.on{opacity:1}
+#hl{position:absolute;inset:0;width:100%;height:100%}
+#hlh{position:absolute;left:50%;top:0;font-size:15px;line-height:1;color:#E63950;
+  filter:drop-shadow(0 0 6px rgba(230,57,80,.9));will-change:transform}
+#hlh i{display:block;font-style:normal;animation:hlbeat 1.4s infinite}
+#hlh.brk{color:#a9a3bd;filter:drop-shadow(0 0 4px rgba(170,165,190,.5))}
+#hlh.brk i{animation:hlflick 1.8s infinite steps(1)}
+#hlh.pop i{animation:hlpop .9s var(--e-spring,ease) 1,hlbeat 1.4s .9s infinite}
+@keyframes hlbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.28)}30%{transform:scale(1)}45%{transform:scale(1.14)}}
+@keyframes hlflick{0%,60%,100%{opacity:1}70%,90%{opacity:.35}}
+@keyframes hlpop{0%{transform:scale(.6)}50%{transform:scale(1.9);filter:brightness(1.8)}100%{transform:scale(1)}}
+@media (min-width:1100px){#hlw{left:22px}}
+
+/* ---------- 4) ACT TITLE CARDS ---------- */
+#actcard{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;
+  padding:2rem;text-align:center;pointer-events:none;visibility:hidden;opacity:0;--ac:#f5c542;
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.66) 0%,rgba(0,0,0,.34) 55%,transparent 82%)}
+#actcard.on{visibility:visible;animation:acfade 3.4s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes acfade{0%{opacity:0}20%{opacity:1}76%{opacity:1}100%{opacity:0}}
+#actcard .ac-k{font:500 .72rem var(--sans);letter-spacing:.52em;text-transform:uppercase;color:var(--ac);padding-left:.52em;
+  opacity:0;transform:translateY(8px)}
+#actcard .ac-t{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(2.1rem,9.5vw,3.8rem);line-height:1.1;color:#fff4ea;
+  text-shadow:0 0 36px var(--ac);letter-spacing:.3em;filter:blur(8px);opacity:0}
+#actcard .ac-line{width:0;height:1px;background:linear-gradient(90deg,transparent,var(--ac),transparent)}
+#actcard .ac-s{font-family:var(--hand);font-weight:600;font-size:1.35rem;color:var(--rose);opacity:0;transform:translateY(8px)}
+#actcard.on .ac-k{animation:acup .9s .35s forwards}
+#actcard.on .ac-t{animation:actitle 1.9s .5s var(--e-smooth,ease) forwards}
+#actcard.on .ac-line{animation:acline 1.6s .9s var(--e-smooth,ease) forwards}
+#actcard.on .ac-s{animation:acup .9s 1.5s forwards}
+@keyframes acup{to{opacity:.95;transform:none}}
+@keyframes actitle{to{opacity:1;letter-spacing:.02em;filter:blur(0)}}
+@keyframes acline{to{width:min(60vw,15rem)}}
+#actcard[data-k="breakup"]{--ac:#e0526b}
+#actcard[data-k="silence"]{--ac:#b5aed0}
+#actcard[data-k="heart"]{--ac:#ff4d6a}
+#actcard[data-k="sorry"]{--ac:#8fb0f0}
+#actcard[data-k="fin"]{--ac:#ffd978}
+
+/* ---------- 5) CINEMA LETTERBOX ---------- */
+.lbx{position:fixed;left:0;right:0;height:clamp(26px,6svh,60px);background:#000;z-index:5;pointer-events:none;
+  transform:scaleY(var(--lb,0));transition:transform 1.7s var(--e-smooth,ease);box-shadow:0 0 28px 10px rgba(0,0,0,.55)}
+.lbx-top{top:0;transform-origin:top center}
+.lbx-bot{bottom:0;transform-origin:bottom center}
+body[data-act="breakup"],body[data-act="silence"],body[data-act="sorry"]{--lb:1}
+body.locked .lbx{--lb:0}

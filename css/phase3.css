@@ -1,0 +1,57 @@
+/* =====================================================================
+   PHASE 3 · finale + secrets (v18+)
+   1) easter-egg cards   2) finale typewriter, countdown, replay
+   3) secret hit-areas
+   ===================================================================== */
+
+/* ---------- secret hit-areas ---------- */
+#hlw.on #hlh{pointer-events:auto;cursor:pointer}
+#hlh:before{content:"";position:absolute;inset:-16px}
+.jy.p1 .jstage .jp{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.jy .days{cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* ---------- 1) EASTER EGG CARD ---------- */
+#p3egg{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:1.5rem;
+  background:rgba(6,2,4,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s;-webkit-tap-highlight-color:transparent}
+#p3egg.on{opacity:1;visibility:visible;transition:opacity .5s}
+#p3egg .p3-card{max-width:21rem;width:100%;text-align:center;padding:1.8rem 1.5rem 1.5rem;border-radius:18px;
+  transform:translateY(24px) scale(.92) rotate(-1.5deg);transition:transform .8s cubic-bezier(.2,.9,.3,1.25)}
+#p3egg.on .p3-card{transform:none}
+#p3egg .p3-k{display:block;font:500 .68rem var(--sans);letter-spacing:.42em;text-transform:uppercase;margin-bottom:.8rem;padding-left:.42em}
+#p3egg .p3-t{font-family:var(--hand);font-weight:600;font-size:1.65rem;line-height:1.35;margin:0}
+#p3egg .p3-x{display:block;margin-top:1.1rem;font:400 .7rem var(--sans);letter-spacing:.2em;opacity:.55}
+/* heart secret = dark glass */
+#p3egg[data-kind="heart"] .p3-card{background:linear-gradient(135deg,rgba(72,14,34,.9),rgba(18,5,10,.92));
+  border:1px solid rgba(245,197,66,.45);box-shadow:0 0 60px rgba(230,57,80,.45);color:#ffe3e8}
+#p3egg[data-kind="heart"] .p3-k{color:#f5c542}
+/* back-of-photo = paper */
+#p3egg[data-kind="back"] .p3-card{background:#f6ebe3;color:#5a1f2c;border-radius:4px;box-shadow:0 26px 60px rgba(0,0,0,.7);
+  background-image:repeating-linear-gradient(transparent 0 34px,rgba(139,10,31,.13) 34px 35px)}
+#p3egg[data-kind="back"] .p3-k{color:#a05a66}
+#p3egg[data-kind="days"] .p3-card{background:linear-gradient(135deg,rgba(72,14,34,.9),rgba(18,5,10,.92));
+  border:1px solid rgba(245,197,66,.45);color:#ffe3e8}
+
+/* ---------- 2) FINALE ---------- */
+#finally{position:relative}
+#finally:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 3s;
+  background:radial-gradient(ellipse at 50% 60%,rgba(255,200,110,.22),rgba(230,57,80,.12) 40%,transparent 72%)}
+#finally.p3-done:before{opacity:1;animation:p3breathe 6s ease-in-out infinite}
+@keyframes p3breathe{50%{opacity:.55}}
+
+/* typewriter: every character exists (layout never jumps) but starts invisible */
+.p3-c{opacity:0}
+.p3-c.on{opacity:1}
+.p3-c.cur{box-shadow:2px 0 0 #ffd978}
+html body #finally .finbig.p3-hold{opacity:0;transform:translateY(24px);transition:none}
+#finally.p3-done .finbig:not(.sm){animation:p3beat 2.4s ease-in-out infinite}
+@keyframes p3beat{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+
+.p3-count{margin-top:2.2rem;font-family:var(--hand);font-weight:600;font-size:1.5rem;color:#ffd0d8;line-height:1.5;
+  text-shadow:0 0 22px rgba(230,57,80,.6);opacity:0;transform:translateY(16px);transition:opacity 1.6s,transform 1.6s}
+.p3-count b{font-family:var(--serif);font-size:2.2rem;color:#fff;margin:0 .15em}
+.p3-count small{display:block;font:400 .66rem var(--sans);letter-spacing:.34em;text-transform:uppercase;color:#f5c542;opacity:.85;margin-bottom:.2rem}
+.p3-replay{margin-top:1.8rem;opacity:0;transform:translateY(16px);transition:opacity 1.6s .8s,transform 1.6s .8s;
+  background:transparent;border:1px solid rgba(245,197,66,.55);box-shadow:none;color:#ffd978;padding:.7rem 1.7rem;font-size:.9rem;letter-spacing:.08em}
+.p3-replay:active{transform:scale(.97)}
+#finally.p3-done .p3-count,#finally.p3-done .p3-replay{opacity:1;transform:none}
